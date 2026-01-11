@@ -1,0 +1,58 @@
+div.mo-react-datetime-wrapper {
+  width: 292px;
+  padding: 0.5em;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 0.25em;
+}
+
+div.mo-react-datetime-header,
+div.mo-react-datetime-main {
+  border-bottom: 1px solid #ccc;
+}
+
+/**
+* MAIN DIV
+**/
+div.mo-react-datetime-main {
+  display: flex;
+  flex-flow: column nowrap;
+}
+div.mo-react-datetime-main > ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+}
+div.mo-react-datetime-main > ul > li {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: center;
+}
+div.mo-react-datetime-main > ul > li > button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: medium none;
+  cursor: pointer;
+  background-color: #fff;
+}
+div.mo-react-datetime-main > ul > li > button:hover,
+div.mo-react-datetime-main > ul > li > button:active,
+div.mo-react-datetime-main > ul > li > button:focus {
+  background-color: #eee;
+}
+div.mo-react-datetime-main > ul > li > button.current {
+  background-color: #ccc;
+  cursor: default;
+}
+div.mo-react-datetime-main > ul > li > button:disabled {
+  color: #ccc;
+}
