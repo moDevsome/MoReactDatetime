@@ -1,3 +1,5 @@
+import type { WeekDay } from './models/week-day.model';
+
 export const getMonthGroupedDays = (
   month: number,
   year: number
@@ -17,17 +19,27 @@ export const completeWeek = (
   month: number,
   year: number,
   week: 'FIRST_WEEK' | 'LAST_WEEK',
-  initialArray: number[]
-): number[] => {
+  initialArray: WeekDay[]
+): WeekDay[] => {
   const offset = 7 - initialArray.length;
   if (week === 'FIRST_WEEK') {
     const previousMonthDays =
       month === 0 ? getMonthDays(11, year - 1) : getMonthDays(month - 1, year);
-    return [...previousMonthDays.slice(0 - offset), ...initialArray];
+    return [
+      ...previousMonthDays
+        .slice(0 - offset)
+        .map((number) => ({ number: number, isDisabled: true })),
+      ...initialArray,
+    ];
   } else {
     const nextMonthDays =
       month === 11 ? getMonthDays(0, year + 1) : getMonthDays(month + 1, year);
-    return [...initialArray, ...nextMonthDays.slice(0, offset)];
+    return [
+      ...initialArray,
+      ...nextMonthDays
+        .slice(0, offset)
+        .map((number) => ({ number: number, isDisabled: true })),
+    ];
   }
 };
 

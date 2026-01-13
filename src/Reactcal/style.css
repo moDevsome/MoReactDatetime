@@ -44,15 +44,16 @@ div.mo-react-datetime-main > ul > li > button {
   cursor: pointer;
   background-color: #fff;
 }
-div.mo-react-datetime-main > ul > li > button:hover,
-div.mo-react-datetime-main > ul > li > button:active,
-div.mo-react-datetime-main > ul > li > button:focus {
+div.mo-react-datetime-main > ul > li > button:not(:disabled):hover,
+div.mo-react-datetime-main > ul > li > button:not(:disabled):active,
+div.mo-react-datetime-main > ul > li > button:not(:disabled):focus {
   background-color: #eee;
 }
-div.mo-react-datetime-main > ul > li > button.current {
+div.mo-react-datetime-main > ul > li > button.current:not(:disabled) {
   background-color: #ccc;
   cursor: default;
 }
 div.mo-react-datetime-main > ul > li > button:disabled {
   color: #ccc;
+  cursor: not-allowed;
 }

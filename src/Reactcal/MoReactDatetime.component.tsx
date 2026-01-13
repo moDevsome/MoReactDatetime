@@ -3,6 +3,7 @@ import type { MoReactDatetimeParams } from './models/mo-react-datetime-params.mo
 import { completeWeek, getMonthDays } from './utils';
 import './style.css';
 import type { MoReactDatetimeOnDateSelection } from './models/mo-react-datetime-on-date-selection.model';
+import type { WeekDay } from './models/week-day.model';
 
 const dateSelectionHandler = (
   event: React.MouseEvent<HTMLButtonElement>,
@@ -88,7 +89,7 @@ function MoReactDatetimeMain({
   // Build weeks
   const firstDay =
     weekFirstDay && weekFirstDay > 0 && weekFirstDay < 7 ? weekFirstDay : 0;
-  const weeks = new Map<number, number[]>([
+  const weeks = new Map<number, WeekDay[]>([
     [0, []],
     [1, []],
     [2, []],
@@ -109,7 +110,7 @@ function MoReactDatetimeMain({
     if (nextWeekDay === firstDay) i++;
 
     const currentArray = weeks.get(i) ?? [];
-    weeks.set(i, [...currentArray, day]);
+    weeks.set(i, [...currentArray, { number: day, isDisabled: false }]);
   }
 
   // Complete the first week if necessary
@@ -158,14 +159,14 @@ function MoReactDatetimeMain({
                     new Date(
                       displayedYear,
                       displayedMonth,
-                      day
+                      day.number
                     ).toLocaleDateString() !== currentDate.toLocaleDateString()
                       ? dateSelectionHandler(
                           event,
                           onDateSelection,
                           fieldName,
                           currentDate,
-                          day
+                          day.number
                         )
                       : undefined
                   }
@@ -173,13 +174,14 @@ function MoReactDatetimeMain({
                     new Date(
                       displayedYear,
                       displayedMonth,
-                      day
+                      day.number
                     ).toLocaleDateString() === currentDate.toLocaleDateString()
                       ? 'current'
                       : ''
                   }
+                  disabled={day.isDisabled}
                 >
-                  {day}
+                  {day.number}
                 </button>
               </li>
             ))}

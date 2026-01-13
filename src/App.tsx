@@ -6,6 +6,7 @@ function App() {
 
   return (
     <>
+      <div>Race day : {raceDayFieldValue.getDate()}</div>
       <MoReactDatetime
         fieldName={'raceDay'}
         onDateSelection={(input) => setRaceDayFieldValue(input.newValue.date)}
