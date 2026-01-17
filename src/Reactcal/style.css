@@ -12,6 +12,15 @@ div.mo-react-datetime-main {
 }
 
 /**
+* HEADER DIV
+**/
+div.mo-react-datetime-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/**
 * MAIN DIV
 **/
 div.mo-react-datetime-main {

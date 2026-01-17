@@ -1,9 +1,9 @@
 import type { JSX } from 'react';
 import type { MoReactDatetimeParams } from './models/mo-react-datetime-params.model';
-import { completeWeek, getMonthDays } from './utils';
-import './style.css';
+import { completeWeek, getMonthDays, getTranslations } from './utils';
 import type { MoReactDatetimeOnDateSelection } from './models/mo-react-datetime-on-date-selection.model';
 import type { WeekDay } from './models/week-day.model';
+import './style.css';
 
 const dateSelectionHandler = (
   event: React.MouseEvent<HTMLButtonElement>,
@@ -30,7 +30,33 @@ const dateSelectionHandler = (
 
 function MoReactDatetimeHeader({
   customClassNames,
+  value,
+  displayedMonth,
+  displayedYear,
+  lang,
+  translations,
 }: MoReactDatetimeParams): JSX.Element {
+  // Handle value
+  let currentDate = new Date();
+  const defaultDate = new Date();
+  if (value) {
+    currentDate = typeof value === 'number' ? new Date(value) : value;
+  } else {
+    currentDate = new Date(
+      defaultDate.getFullYear(),
+      defaultDate.getMonth(),
+      defaultDate.getDate()
+    );
+  }
+
+  if (!displayedMonth) {
+    displayedMonth = currentDate.getMonth();
+  }
+
+  if (!displayedYear) {
+    displayedYear = currentDate.getFullYear();
+  }
+
   // Handle custom class name
   let className = ['mo-react-datetime-header'];
   if (customClassNames?.headerDiv) {
@@ -40,7 +66,16 @@ function MoReactDatetimeHeader({
         : [...className, ...customClassNames.headerDiv];
   }
 
-  return <div className={className.join(' ')}>header</div>;
+  // Handle month display
+  const parsedTranslations = getTranslations(lang, translations);
+
+  return (
+    <div className={className.join(' ')}>
+      <button>Prev</button>
+      {parsedTranslations.months.get(displayedMonth)}
+      <button>Next</button>
+    </div>
+  );
 }
 
 function MoReactDatetimeMain({
@@ -98,15 +133,8 @@ function MoReactDatetimeMain({
     [5, []],
   ]);
   let i = 0;
-  for (const day of getMonthDays(
-    currentDate.getMonth(),
-    currentDate.getFullYear()
-  )) {
-    const nextWeekDay = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      day
-    ).getDay();
+  for (const day of getMonthDays(displayedMonth, displayedYear)) {
+    const nextWeekDay = new Date(displayedYear, displayedMonth, day).getDay();
     if (nextWeekDay === firstDay) i++;
 
     const currentArray = weeks.get(i) ?? [];
@@ -118,12 +146,7 @@ function MoReactDatetimeMain({
   if (firstWeek.length < 7) {
     weeks.set(
       0,
-      completeWeek(
-        currentDate.getMonth(),
-        currentDate.getFullYear(),
-        'FIRST_WEEK',
-        firstWeek
-      )
+      completeWeek(displayedMonth, displayedYear, 'FIRST_WEEK', firstWeek)
     );
   }
 
@@ -137,12 +160,7 @@ function MoReactDatetimeMain({
   if (lastWeek.length < 7) {
     weeks.set(
       lastWeekKey,
-      completeWeek(
-        currentDate.getMonth(),
-        currentDate.getFullYear(),
-        'LAST_WEEK',
-        lastWeek
-      )
+      completeWeek(displayedMonth, displayedYear, 'LAST_WEEK', lastWeek)
     );
   }
 
@@ -215,6 +233,8 @@ export default function MoReactDatetime({
   value,
   weekFirstDay,
   onDateSelection,
+  lang,
+  translations,
 }: MoReactDatetimeParams): JSX.Element {
   // Handle custom class name
   let className = ['mo-react-datetime-wrapper'];
@@ -229,7 +249,10 @@ export default function MoReactDatetime({
     <div className={className.join(' ')}>
       <MoReactDatetimeHeader
         fieldName={fieldName}
+        value={value}
         customClassNames={customClassNames}
+        lang={lang}
+        translations={translations}
       />
       <MoReactDatetimeMain
         fieldName={fieldName}

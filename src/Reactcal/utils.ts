@@ -1,3 +1,7 @@
+import type { AvailableTranslations } from './available-translations';
+import { baseTranslations } from './base-translations';
+import type { MoReactDatetimeParsedTranslations } from './models/mo-react-datetime-parsed-translations.model';
+import type { MoReactDatetimeTranslations } from './models/mo-react-datetime-translations.model';
 import type { WeekDay } from './models/week-day.model';
 
 export const getMonthGroupedDays = (
@@ -87,4 +91,56 @@ export const getMonthDays = (month: number, year: number): number[] => {
   }
 
   return output;
+};
+
+/***
+ * Load and parse the required translations
+ * @param {AvailableTranslations} lang
+ * @param {MoReactDatetimeTranslations | undefined} customTranslations - Use it to provide custom translations
+ * @return {MoReactDatetimeParsedTranslations}
+ */
+export const getTranslations = (
+  lang: AvailableTranslations = 'en-GB',
+  customTranslations?: MoReactDatetimeTranslations
+): MoReactDatetimeParsedTranslations => {
+  const translations = customTranslations
+    ? customTranslations
+    : baseTranslations.get(lang) ?? baseTranslations.get('en-GB');
+  if (!translations) {
+    // Should never appened
+    console.error(
+      'MoReactDatetime getTranslations error: could not find the translation ' +
+        lang
+    );
+    return {
+      days: new Map([]),
+      months: new Map([]),
+    };
+  } else {
+    return {
+      days: new Map([
+        [0, translations['sunday']],
+        [1, translations['monday']],
+        [2, translations['tuesday']],
+        [3, translations['wednesday']],
+        [4, translations['thursday']],
+        [5, translations['friday']],
+        [6, translations['saturday']],
+      ]),
+      months: new Map([
+        [0, translations['january']],
+        [1, translations['february']],
+        [2, translations['march']],
+        [3, translations['april']],
+        [4, translations['may']],
+        [5, translations['june']],
+        [6, translations['july']],
+        [7, translations['august']],
+        [8, translations['september']],
+        [9, translations['october']],
+        [10, translations['november']],
+        [11, translations['december']],
+      ]),
+    };
+  }
 };
