@@ -17,8 +17,13 @@ export interface MoReactDatetimeParams {
   minValue?: Date | number; // Date | timestamp
   displayedMonth?: number; // from 0 to 11
   displayedYear?: number;
-  onDateSelection?: (output: MoReactDatetimeOnDateSelection) => void;
   lang?: AvailableTranslations; // "en-GB" by default
   translations?: MoReactDatetimeTranslations; // Use it to overload base translations;
   weekFirstDay?: number; // Define the number of the first day of the week, can be 1 for monday or 0 for sunday (default)
+  onDateSelection?: (output: MoReactDatetimeOnDateSelection) => void;
+  onMonthChange?: (
+    previous: { monthIndex: number; year: number },
+    next: { monthIndex: number; year: number },
+    direction: 'BACKWARD' | 'FORWARD'
+  ) => void;
 }

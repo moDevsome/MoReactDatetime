@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import { useState, type JSX } from 'react';
 import type { MoReactDatetimeParams } from './models/mo-react-datetime-params.model';
 import { completeWeek, getMonthDays, getTranslations } from './utils';
 import type { MoReactDatetimeOnDateSelection } from './models/mo-react-datetime-on-date-selection.model';
@@ -9,14 +9,11 @@ const dateSelectionHandler = (
   event: React.MouseEvent<HTMLButtonElement>,
   onDateSelection: (params: MoReactDatetimeOnDateSelection) => void,
   fieldName: string,
-  currentDate: Date,
+  displayedMonth: number,
+  displayedYear: number,
   selectedDay: number
 ): void => {
-  const newDate = new Date(
-    currentDate.getFullYear(),
-    currentDate.getMonth(),
-    selectedDay
-  );
+  const newDate = new Date(displayedYear, displayedMonth, selectedDay);
 
   onDateSelection({
     event: event,
@@ -28,6 +25,41 @@ const dateSelectionHandler = (
   });
 };
 
+const monthChangeHandler = (
+  currentMonthIndex: number,
+  currentYear: number,
+  direction: 'BACKWARD' | 'FORWARD',
+  onMonthChange?: (
+    previous: { monthIndex: number; year: number },
+    next: { monthIndex: number; year: number },
+    direction: 'BACKWARD' | 'FORWARD'
+  ) => void
+): void => {
+  let nextMonthIndex = 0;
+  let nextYear = 0;
+  if (direction === 'BACKWARD') {
+    nextMonthIndex = currentMonthIndex === 0 ? 11 : currentMonthIndex - 1;
+    nextYear = currentMonthIndex === 0 ? currentYear - 1 : currentYear;
+  } else {
+    nextMonthIndex = currentMonthIndex === 11 ? 0 : currentMonthIndex + 1;
+    nextYear = currentMonthIndex === 11 ? currentYear + 1 : currentYear;
+  }
+
+  if (onMonthChange) {
+    onMonthChange(
+      {
+        monthIndex: currentMonthIndex,
+        year: currentYear,
+      },
+      {
+        monthIndex: nextMonthIndex,
+        year: nextYear,
+      },
+      direction
+    );
+  }
+};
+
 function MoReactDatetimeHeader({
   customClassNames,
   value,
@@ -35,6 +67,7 @@ function MoReactDatetimeHeader({
   displayedYear,
   lang,
   translations,
+  onMonthChange,
 }: MoReactDatetimeParams): JSX.Element {
   // Handle value
   let currentDate = new Date();
@@ -49,11 +82,11 @@ function MoReactDatetimeHeader({
     );
   }
 
-  if (!displayedMonth) {
+  if (displayedMonth === undefined) {
     displayedMonth = currentDate.getMonth();
   }
 
-  if (!displayedYear) {
+  if (displayedYear === undefined) {
     displayedYear = currentDate.getFullYear();
   }
 
@@ -71,9 +104,31 @@ function MoReactDatetimeHeader({
 
   return (
     <div className={className.join(' ')}>
-      <button>Prev</button>
+      <button
+        onClick={() =>
+          monthChangeHandler(
+            displayedMonth,
+            displayedYear,
+            'BACKWARD',
+            onMonthChange
+          )
+        }
+      >
+        Prev
+      </button>
       {parsedTranslations.months.get(displayedMonth)}
-      <button>Next</button>
+      <button
+        onClick={() =>
+          monthChangeHandler(
+            displayedMonth,
+            displayedYear,
+            'FORWARD',
+            onMonthChange
+          )
+        }
+      >
+        Next
+      </button>
     </div>
   );
 }
@@ -104,11 +159,11 @@ function MoReactDatetimeMain({
     throw Error('undefined current date');
   }
 
-  if (!displayedMonth) {
+  if (displayedMonth === undefined) {
     displayedMonth = currentDate.getMonth();
   }
 
-  if (!displayedYear) {
+  if (displayedYear === undefined) {
     displayedYear = currentDate.getFullYear();
   }
 
@@ -183,7 +238,8 @@ function MoReactDatetimeMain({
                           event,
                           onDateSelection,
                           fieldName,
-                          currentDate,
+                          displayedMonth,
+                          displayedYear,
                           day.number
                         )
                       : undefined
@@ -232,9 +288,12 @@ export default function MoReactDatetime({
   customClassNames,
   value,
   weekFirstDay,
-  onDateSelection,
   lang,
   translations,
+  displayedMonth,
+  displayedYear,
+  onDateSelection,
+  onMonthChange,
 }: MoReactDatetimeParams): JSX.Element {
   // Handle custom class name
   let className = ['mo-react-datetime-wrapper'];
@@ -245,6 +304,11 @@ export default function MoReactDatetime({
         : [...className, ...customClassNames.wrapper];
   }
 
+  // Handle month change
+  const [monthState, updateMonthState] = useState<
+    { monthIndex: number; year: number } | undefined
+  >(undefined);
+
   return (
     <div className={className.join(' ')}>
       <MoReactDatetimeHeader
@@ -253,6 +317,22 @@ export default function MoReactDatetime({
         customClassNames={customClassNames}
         lang={lang}
         translations={translations}
+        displayedMonth={
+          displayedMonth !== undefined ? displayedMonth : monthState?.monthIndex
+        }
+        displayedYear={
+          displayedYear !== undefined ? displayedYear : monthState?.year
+        }
+        onMonthChange={
+          onMonthChange
+            ? onMonthChange
+            : (prev, next) => {
+                updateMonthState({
+                  monthIndex: next.monthIndex,
+                  year: next.year,
+                });
+              }
+        }
       />
       <MoReactDatetimeMain
         fieldName={fieldName}
@@ -260,6 +340,12 @@ export default function MoReactDatetime({
         value={value}
         weekFirstDay={weekFirstDay}
         onDateSelection={onDateSelection}
+        displayedMonth={
+          displayedMonth !== undefined ? displayedMonth : monthState?.monthIndex
+        }
+        displayedYear={
+          displayedYear !== undefined ? displayedYear : monthState?.year
+        }
       />
       <MoReactDatetimeFooter
         fieldName={fieldName}
