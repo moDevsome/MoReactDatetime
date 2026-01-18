@@ -137,10 +137,12 @@ function MoReactDatetimeMain({
   fieldName,
   customClassNames,
   value,
-  weekFirstDay,
-  onDateSelection,
+  lang,
+  translations,
   displayedMonth,
   displayedYear,
+  weekFirstDay,
+  onDateSelection,
 }: MoReactDatetimeParams): JSX.Element {
   // Handle value
   let currentDate = new Date();
@@ -219,9 +221,20 @@ function MoReactDatetimeMain({
     );
   }
 
+  // Handle days first letter display
+  const parsedTranslations = getTranslations(lang, translations);
+
   if (currentDate) {
     return (
       <div className={className.join(' ')}>
+        <ul>
+          {[
+            ...Array.from(parsedTranslations.days).slice(weekFirstDay),
+            ...Array.from(parsedTranslations.days).slice(0, weekFirstDay),
+          ].map((d, i) => (
+            <li key={i}>{d[1].substring(0, 2).toLocaleUpperCase()}</li>
+          ))}
+        </ul>
         {Array.from(weeks).map(([key, week]) => (
           <ul key={key}>
             {week.map((day, index) => (
@@ -338,14 +351,16 @@ export default function MoReactDatetime({
         fieldName={fieldName}
         customClassNames={customClassNames}
         value={value}
+        lang={lang}
+        translations={translations}
         weekFirstDay={weekFirstDay}
-        onDateSelection={onDateSelection}
         displayedMonth={
           displayedMonth !== undefined ? displayedMonth : monthState?.monthIndex
         }
         displayedYear={
           displayedYear !== undefined ? displayedYear : monthState?.year
         }
+        onDateSelection={onDateSelection}
       />
       <MoReactDatetimeFooter
         fieldName={fieldName}
