@@ -5,6 +5,27 @@ import type { MoReactDatetimeOnDateSelection } from './models/mo-react-datetime-
 import type { WeekDay } from './models/week-day.model';
 import './style.css';
 
+const getNextMonth = (
+  currentMonthIndex: number,
+  currentYear: number,
+  direction: 'BACKWARD' | 'FORWARD'
+): { monthIndex: number; year: number } => {
+  let nextMonthIndex = 0;
+  let nextYear = 0;
+  if (direction === 'BACKWARD') {
+    nextMonthIndex = currentMonthIndex === 0 ? 11 : currentMonthIndex - 1;
+    nextYear = currentMonthIndex === 0 ? currentYear - 1 : currentYear;
+  } else {
+    nextMonthIndex = currentMonthIndex === 11 ? 0 : currentMonthIndex + 1;
+    nextYear = currentMonthIndex === 11 ? currentYear + 1 : currentYear;
+  }
+
+  return {
+    monthIndex: nextMonthIndex,
+    year: nextYear,
+  };
+};
+
 const dateSelectionHandler = (
   event: React.MouseEvent<HTMLButtonElement>,
   onDateSelection: (params: MoReactDatetimeOnDateSelection) => void,
@@ -35,26 +56,13 @@ const monthChangeHandler = (
     direction: 'BACKWARD' | 'FORWARD'
   ) => void
 ): void => {
-  let nextMonthIndex = 0;
-  let nextYear = 0;
-  if (direction === 'BACKWARD') {
-    nextMonthIndex = currentMonthIndex === 0 ? 11 : currentMonthIndex - 1;
-    nextYear = currentMonthIndex === 0 ? currentYear - 1 : currentYear;
-  } else {
-    nextMonthIndex = currentMonthIndex === 11 ? 0 : currentMonthIndex + 1;
-    nextYear = currentMonthIndex === 11 ? currentYear + 1 : currentYear;
-  }
-
   if (onMonthChange) {
     onMonthChange(
       {
         monthIndex: currentMonthIndex,
         year: currentYear,
       },
-      {
-        monthIndex: nextMonthIndex,
-        year: nextYear,
-      },
+      getNextMonth(currentMonthIndex, currentYear, direction),
       direction
     );
   }
@@ -63,6 +71,8 @@ const monthChangeHandler = (
 function MoReactDatetimeHeader({
   customClassNames,
   value,
+  minValue,
+  maxValue,
   displayedMonth,
   displayedYear,
   lang,
@@ -99,12 +109,37 @@ function MoReactDatetimeHeader({
         : [...className, ...customClassNames.headerDiv];
   }
 
+  // Handle min value
+  let minDate = new Date(-9999, 31, 12);
+  if (minValue) {
+    minDate = typeof minValue === 'number' ? new Date(minValue) : minValue;
+  }
+
+  // Handle max value
+  let maxDate = new Date(9999, 31, 12);
+  if (maxValue) {
+    maxDate = typeof maxValue === 'number' ? new Date(maxValue) : maxValue;
+  }
+
+  // Check if "prev" / "next" controls are available
+  const prevMonth = getNextMonth(displayedMonth, displayedYear, 'BACKWARD');
+  const nextMonth = getNextMonth(displayedMonth, displayedYear, 'FORWARD');
+  const prevMonthLastDay = new Date(
+    prevMonth.year,
+    prevMonth.monthIndex + 1,
+    0
+  );
+  const nextMonthFirstDay = new Date(nextMonth.year, nextMonth.monthIndex, 1);
+  const prevIsDisabled = prevMonthLastDay < minDate;
+  const nextIsDisabled = nextMonthFirstDay > maxDate;
+
   // Handle month display
   const parsedTranslations = getTranslations(lang, translations);
 
   return (
     <div className={className.join(' ')}>
       <button
+        disabled={prevIsDisabled}
         onClick={() =>
           monthChangeHandler(
             displayedMonth,
@@ -116,8 +151,9 @@ function MoReactDatetimeHeader({
       >
         Prev
       </button>
-      {parsedTranslations.months.get(displayedMonth)}
+      {parsedTranslations.months.get(displayedMonth)} {displayedYear}
       <button
+        disabled={nextIsDisabled}
         onClick={() =>
           monthChangeHandler(
             displayedMonth,
@@ -137,10 +173,12 @@ function MoReactDatetimeMain({
   fieldName,
   customClassNames,
   value,
-  lang,
-  translations,
+  maxValue,
+  minValue,
   displayedMonth,
   displayedYear,
+  lang,
+  translations,
   weekFirstDay,
   onDateSelection,
 }: MoReactDatetimeParams): JSX.Element {
@@ -178,6 +216,18 @@ function MoReactDatetimeMain({
         : [...className, ...customClassNames.mainDiv];
   }
 
+  // Handle min value
+  let minDate = new Date(-9999, 31, 12);
+  if (minValue) {
+    minDate = typeof minValue === 'number' ? new Date(minValue) : minValue;
+  }
+
+  // Handle max value
+  let maxDate = new Date(9999, 31, 12);
+  if (maxValue) {
+    maxDate = typeof maxValue === 'number' ? new Date(maxValue) : maxValue;
+  }
+
   // Build weeks
   const firstDay =
     weekFirstDay && weekFirstDay > 0 && weekFirstDay < 7 ? weekFirstDay : 0;
@@ -195,7 +245,12 @@ function MoReactDatetimeMain({
     if (nextWeekDay === firstDay) i++;
 
     const currentArray = weeks.get(i) ?? [];
-    weeks.set(i, [...currentArray, { number: day, isDisabled: false }]);
+
+    // Check if the day is available
+    const dayDate = new Date(displayedYear, displayedMonth, day);
+    const dayIsDisabled = dayDate < minDate || dayDate > maxDate;
+
+    weeks.set(i, [...currentArray, { number: day, isDisabled: dayIsDisabled }]);
   }
 
   // Complete the first week if necessary
@@ -300,6 +355,8 @@ export default function MoReactDatetime({
   fieldName,
   customClassNames,
   value,
+  minValue,
+  maxValue,
   weekFirstDay,
   lang,
   translations,
@@ -327,6 +384,8 @@ export default function MoReactDatetime({
       <MoReactDatetimeHeader
         fieldName={fieldName}
         value={value}
+        minValue={minValue}
+        maxValue={maxValue}
         customClassNames={customClassNames}
         lang={lang}
         translations={translations}
@@ -351,6 +410,8 @@ export default function MoReactDatetime({
         fieldName={fieldName}
         customClassNames={customClassNames}
         value={value}
+        minValue={minValue}
+        maxValue={maxValue}
         lang={lang}
         translations={translations}
         weekFirstDay={weekFirstDay}
