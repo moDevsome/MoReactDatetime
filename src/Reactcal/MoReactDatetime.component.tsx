@@ -4,6 +4,7 @@ import { completeWeek, getMonthDays, getTranslations } from './utils';
 import type { MoReactDatetimeOnDateSelection } from './models/mo-react-datetime-on-date-selection.model';
 import type { WeekDay } from './models/week-day.model';
 import './style.css';
+import React from 'react';
 
 const getNextMonth = (
   currentMonthIndex: number,
@@ -359,7 +360,16 @@ function MoReactDatetimeFooter({
   // Handle input label display
   const parsedTranslations = getTranslations(lang, translations);
 
-  return timeInputs ? (
+  const timeInputsIterable = timeInputs
+    ? Object.entries(timeInputs).filter(
+        ([key, value]) =>
+          ['hour', 'minute', 'seconde'].includes(key) &&
+          typeof value === 'boolean' &&
+          value === true
+      )
+    : [];
+
+  return timeInputsIterable.length > 0 ? (
     <div className={className.join(' ')}>
       <div
         className={[
@@ -372,16 +382,9 @@ function MoReactDatetimeFooter({
         {focusedInput ? parsedTranslations.inputsLabel.get(focusedInput) : ''}
       </div>
       <div className={'mo-react-datetime-footer-inputs'}>
-        {Object.entries(timeInputs)
-          .filter(
-            ([key, value]) =>
-              ['hour', 'minute', 'seconde'].includes(key) &&
-              typeof value === 'boolean' &&
-              value === true
-          )
-          .map((entry) => (
+        {timeInputsIterable.map((entry, index) => (
+          <React.Fragment key={fieldName + '-' + entry[0] + '-' + index}>
             <input
-              key={fieldName + '-' + entry[0]}
               name={fieldName + '-' + entry[0]}
               type="text"
               onFocus={() => {
@@ -405,11 +408,13 @@ function MoReactDatetimeFooter({
               }}
               onBlur={() => updateFocusedInput(undefined)}
             />
-          ))}
+            {index < timeInputsIterable.length - 1 ? <span>:</span> : <></>}
+          </React.Fragment>
+        ))}
       </div>
     </div>
   ) : (
-    <div></div>
+    <></>
   );
 }
 

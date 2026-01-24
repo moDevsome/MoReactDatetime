@@ -79,6 +79,9 @@ div.mo-react-datetime-footer > div.mo-react-datetime-footer-inputs {
   align-items: center;
   gap: 0.72em;
 }
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-inputs {
+  gap: 0.42em;
+}
 div.mo-react-datetime-footer > div.mo-react-datetime-footer-top {
   padding-bottom: 0.44em;
   opacity: 0;
@@ -88,7 +91,7 @@ div.mo-react-datetime-footer > div.mo-react-datetime-footer-top__visible {
   opacity: 1;
 }
 div.mo-react-datetime-footer > div.mo-react-datetime-footer-inputs > input {
-  width: 4.2em;
+  width: 3.2em;
   padding: 0.5em 0;
   text-align: center;
   border: 1px solid #ccc;
