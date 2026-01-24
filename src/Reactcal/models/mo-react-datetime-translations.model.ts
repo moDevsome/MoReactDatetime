@@ -18,4 +18,7 @@ export interface MoReactDatetimeTranslations {
   october: string;
   november: string;
   december: string;
+  hour: string;
+  minute: string;
+  seconde: string;
 }

@@ -21,6 +21,9 @@ const frFR: MoReactDatetimeTranslations = {
   october: 'Octobre',
   november: 'Novembre',
   december: 'Decembre',
+  hour: 'Heure',
+  minute: 'Minute',
+  seconde: 'Seconde',
 };
 
 const enGB: MoReactDatetimeTranslations = {
@@ -43,6 +46,9 @@ const enGB: MoReactDatetimeTranslations = {
   october: 'october',
   november: 'november',
   december: 'december',
+  hour: 'Hour',
+  minute: 'Minute',
+  seconde: 'Seconde',
 };
 
 export const baseTranslations: Map<

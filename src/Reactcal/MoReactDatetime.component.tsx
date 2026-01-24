@@ -337,10 +337,14 @@ function MoReactDatetimeMain({
 }
 
 function MoReactDatetimeFooter({
+  fieldName,
   customClassNames,
+  lang,
+  translations,
+  timeInputs,
 }: MoReactDatetimeParams): JSX.Element {
   // Handle custom class name
-  let className = ['mo-react-datetime-main'];
+  let className = ['mo-react-datetime-footer'];
   if (customClassNames?.footerDiv) {
     className =
       typeof customClassNames?.footerDiv === 'string'
@@ -348,7 +352,65 @@ function MoReactDatetimeFooter({
         : [...className, ...customClassNames.footerDiv];
   }
 
-  return <div className={className.join(' ')}>footer</div>;
+  const [focusedInput, updateFocusedInput] = useState<
+    'HOUR' | 'MINUTE' | 'SECONDE' | undefined
+  >(undefined);
+
+  // Handle input label display
+  const parsedTranslations = getTranslations(lang, translations);
+
+  return timeInputs ? (
+    <div className={className.join(' ')}>
+      <div
+        className={[
+          'mo-react-datetime-footer-top',
+          focusedInput
+            ? 'mo-react-datetime-footer-top__visible'
+            : 'mo-react-datetime-footer-top__hidden',
+        ].join(' ')}
+      >
+        {focusedInput ? parsedTranslations.inputsLabel.get(focusedInput) : ''}
+      </div>
+      <div className={'mo-react-datetime-footer-inputs'}>
+        {Object.entries(timeInputs)
+          .filter(
+            ([key, value]) =>
+              ['hour', 'minute', 'seconde'].includes(key) &&
+              typeof value === 'boolean' &&
+              value === true
+          )
+          .map((entry) => (
+            <input
+              key={fieldName + '-' + entry[0]}
+              name={fieldName + '-' + entry[0]}
+              type="text"
+              onFocus={() => {
+                switch (entry[0]) {
+                  case 'hour':
+                    updateFocusedInput('HOUR');
+                    break;
+
+                  case 'minute':
+                    updateFocusedInput('MINUTE');
+                    break;
+
+                  case 'seconde':
+                    updateFocusedInput('SECONDE');
+                    break;
+
+                  default:
+                    updateFocusedInput(undefined);
+                    break;
+                }
+              }}
+              onBlur={() => updateFocusedInput(undefined)}
+            />
+          ))}
+      </div>
+    </div>
+  ) : (
+    <div></div>
+  );
 }
 
 export default function MoReactDatetime({
@@ -362,6 +424,7 @@ export default function MoReactDatetime({
   translations,
   displayedMonth,
   displayedYear,
+  timeInputs,
   onDateSelection,
   onMonthChange,
 }: MoReactDatetimeParams): JSX.Element {
@@ -426,6 +489,9 @@ export default function MoReactDatetime({
       <MoReactDatetimeFooter
         fieldName={fieldName}
         customClassNames={customClassNames}
+        lang={lang}
+        translations={translations}
+        timeInputs={timeInputs}
       />
     </div>
   );

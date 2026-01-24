@@ -6,18 +6,15 @@ div.mo-react-datetime-wrapper {
   border-radius: 0.25em;
 }
 
-div.mo-react-datetime-header,
-div.mo-react-datetime-main {
-  border-bottom: 1px solid #ccc;
-}
-
 /**
 * HEADER DIV
 **/
 div.mo-react-datetime-header {
+  padding-bottom: 0.64em;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 1px solid #ccc;
 }
 
 /**
@@ -65,4 +62,34 @@ div.mo-react-datetime-main > ul > li > button.current:not(:disabled) {
 div.mo-react-datetime-main > ul > li > button:disabled {
   color: #ccc;
   cursor: not-allowed;
+}
+
+/**
+* FOOTER DIV
+**/
+div.mo-react-datetime-footer {
+  padding-top: 0.64em;
+  border-top: 1px solid #ccc;
+}
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-top,
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-inputs {
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.72em;
+}
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-top {
+  padding-bottom: 0.44em;
+  opacity: 0;
+  transition: opacity 600ms;
+}
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-top__visible {
+  opacity: 1;
+}
+div.mo-react-datetime-footer > div.mo-react-datetime-footer-inputs > input {
+  width: 4.2em;
+  padding: 0.5em 0;
+  text-align: center;
+  border: 1px solid #ccc;
 }

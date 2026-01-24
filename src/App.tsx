@@ -13,10 +13,11 @@ function App() {
         fieldName={'raceDay'}
         onDateSelection={(input) => setRaceDayFieldValue(input.newValue.date)}
         weekFirstDay={1}
-        minValue={new Date(2026, 2, 18)}
+        minValue={new Date(2026, 1, 18)}
         maxValue={new Date(2026, 3, 30)}
         value={raceDayFieldValue}
         lang={'fr-FR'}
+        timeInputs={{ hour: true, minute: true, seconde: true }}
       />
     </>
   );

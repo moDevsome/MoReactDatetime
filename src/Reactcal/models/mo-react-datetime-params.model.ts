@@ -20,6 +20,15 @@ export interface MoReactDatetimeParams {
   lang?: AvailableTranslations; // "en-GB" by default
   translations?: MoReactDatetimeTranslations; // Use it to overload base translations;
   weekFirstDay?: number; // Define the number of the first day of the week, can be 1 for monday or 0 for sunday (default)
+  timeInputs?: {
+    hour?: boolean;
+    minute?: boolean;
+    seconde?: boolean;
+    meridiem?: 'AM-PM' | '24H';
+    maxHour?: number;
+    maxMinutes?: number;
+    maxSecondes?: number;
+  };
   onDateSelection?: (output: MoReactDatetimeOnDateSelection) => void;
   onMonthChange?: (
     previous: { monthIndex: number; year: number },

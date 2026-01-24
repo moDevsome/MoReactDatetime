@@ -105,7 +105,7 @@ export const getTranslations = (
 ): MoReactDatetimeParsedTranslations => {
   const translations = customTranslations
     ? customTranslations
-    : baseTranslations.get(lang) ?? baseTranslations.get('en-GB');
+    : (baseTranslations.get(lang) ?? baseTranslations.get('en-GB'));
   if (!translations) {
     // Should never appened
     console.error(
@@ -115,6 +115,7 @@ export const getTranslations = (
     return {
       days: new Map([]),
       months: new Map([]),
+      inputsLabel: new Map([]),
     };
   } else {
     return {
@@ -140,6 +141,11 @@ export const getTranslations = (
         [9, translations['october']],
         [10, translations['november']],
         [11, translations['december']],
+      ]),
+      inputsLabel: new Map([
+        ['HOUR', translations['hour']],
+        ['MINUTE', translations['minute']],
+        ['SECONDE', translations['seconde']],
       ]),
     };
   }
